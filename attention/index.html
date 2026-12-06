@@ -236,21 +236,20 @@
         <h1>Attention Calculator</h1>
         <p class="subtitle">Calculate active attention minutes per item</p>
 
-        <form id="form">
+        <form id="form" novalidate>
             <div class="form-group">
                 <label for="planning">Planning (minutes)</label>
-                <input type="number" id="planning" min="0" step="1" placeholder="0">
-                <span id="error"></span>
+                <input type="number" id="planning" min="0" step="any" placeholder="0">
             </div>
 
             <div class="form-group">
                 <label for="review">Review (minutes)</label>
-                <input type="number" id="review" min="0" step="1" placeholder="0">
+                <input type="number" id="review" min="0" step="any" placeholder="0">
             </div>
 
             <div class="form-group">
                 <label for="rework">Rework (minutes)</label>
-                <input type="number" id="rework" min="0" step="1" placeholder="0">
+                <input type="number" id="rework" min="0" step="any" placeholder="0">
             </div>
 
             <div class="form-group">
@@ -258,12 +257,13 @@
                 <input type="number" id="accepted" min="1" step="1" placeholder="1">
             </div>
 
+            <span id="error" role="alert"></span>
             <div class="button-group">
-                <button type="button" id="calculate">Calculate</button>
+                <button type="submit" id="calculate">Calculate</button>
                 <button type="button" id="reset">Reset</button>
             </div>
 
-            <div id="result">
+            <div id="result" role="status">
                 <div class="result-label">Active Attention Minutes Per Item</div>
                 <div class="result-value" id="result-value"></div>
                 <div class="result-unit">active minutes</div>
@@ -278,7 +278,6 @@
         const reviewInput = document.getElementById('review');
         const reworkInput = document.getElementById('rework');
         const acceptedInput = document.getElementById('accepted');
-        const calculateBtn = document.getElementById('calculate');
         const resetBtn = document.getElementById('reset');
         const errorElement = document.getElementById('error');
         const resultElement = document.getElementById('result');
@@ -344,6 +343,7 @@
 
         // Calculate and display result
         function calculate() {
+            resultValue.textContent = '';
             if (!validateInputs()) {
                 return;
             }
@@ -355,6 +355,11 @@
 
             const totalMinutes = planning + review + rework;
             const result = totalMinutes / accepted;
+            if (!Number.isFinite(result)) {
+                resultElement.classList.remove('visible');
+                errorElement.textContent = 'Enter smaller minute values.';
+                return;
+            }
             const resultRounded = result.toFixed(1);
 
             resultValue.textContent = resultRounded;
@@ -369,25 +374,18 @@
             acceptedInput.value = '';
             clearError();
             resultElement.classList.remove('visible');
-            loadSampleValues();
+            resultValue.textContent = '';
+            planningInput.focus();
         }
 
-        // Event listeners
-        calculateBtn.addEventListener('click', calculate);
-        resetBtn.addEventListener('click', resetForm);
-
-        // Live validation on input changes
-        [planningInput, reviewInput, reworkInput, acceptedInput].forEach(input => {
-            input.addEventListener('input', () => {
-                // Clear error on input if previously had an error
-                if (errorElement.textContent) {
-                    validateInputs();
-                }
-            });
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            calculate();
         });
-
-        // Load sample values on page load
+        resetBtn.addEventListener('click', resetForm);
+        form.addEventListener('input', calculate);
         loadSampleValues();
+        calculate();
     </script>
 </body>
 </html>
