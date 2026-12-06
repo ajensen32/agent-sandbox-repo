@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attention Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f1ed 0%, #e8e4e0 100%);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: #fffbf7;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #1a4d47;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #6b8784;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            color: #1a4d47;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #d4cfc8;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: #fdfcfb;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #1a4d47;
+            box-shadow: 0 0 0 3px rgba(26, 77, 71, 0.1);
+        }
+
+        input[type="number"]:hover {
+            border-color: #c4b9b2;
+        }
+
+        #error {
+            color: #c1272d;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 8px;
+            min-height: 20px;
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #calculate {
+            background-color: #1a4d47;
+            color: #fffbf7;
+        }
+
+        #calculate:hover:not(:disabled) {
+            background-color: #0f3531;
+            box-shadow: 0 4px 12px rgba(26, 77, 71, 0.3);
+        }
+
+        #calculate:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        #calculate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #reset {
+            background-color: #d4cfc8;
+            color: #1a4d47;
+        }
+
+        #reset:hover {
+            background-color: #c4b9b2;
+        }
+
+        #reset:active {
+            transform: translateY(1px);
+        }
+
+        #result {
+            margin-top: 32px;
+            padding: 20px;
+            background-color: #f0ece8;
+            border-left: 4px solid #1a4d47;
+            border-radius: 4px;
+            min-height: 60px;
+            display: none;
+        }
+
+        #result.visible {
+            display: block;
+        }
+
+        .result-label {
+            color: #6b8784;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #1a4d47;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .result-unit {
+            color: #6b8784;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+                border-radius: 8px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 6px;
+            }
+
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 24px;
+            }
+
+            input[type="number"] {
+                padding: 11px 14px;
+                font-size: 16px;
+            }
+
+            button {
+                padding: 11px 16px;
+                font-size: 13px;
+            }
+
+            .result-value {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            input[type="number"] {
+                padding: 10px 12px;
+                font-size: 16px;
+            }
+
+            button {
+                padding: 10px 14px;
+                font-size: 12px;
+            }
+
+            .result-value {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Attention Calculator</h1>
+        <p class="subtitle">Calculate active attention minutes per item</p>
+
+        <form id="form">
+            <div class="form-group">
+                <label for="planning">Planning (minutes)</label>
+                <input type="number" id="planning" min="0" step="1" placeholder="0">
+                <span id="error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="review">Review (minutes)</label>
+                <input type="number" id="review" min="0" step="1" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label for="rework">Rework (minutes)</label>
+                <input type="number" id="rework" min="0" step="1" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label for="accepted">Items Accepted (count)</label>
+                <input type="number" id="accepted" min="1" step="1" placeholder="1">
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="calculate">Calculate</button>
+                <button type="button" id="reset">Reset</button>
+            </div>
+
+            <div id="result">
+                <div class="result-label">Active Attention Minutes Per Item</div>
+                <div class="result-value" id="result-value"></div>
+                <div class="result-unit">active minutes</div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Elements
+        const form = document.getElementById('form');
+        const planningInput = document.getElementById('planning');
+        const reviewInput = document.getElementById('review');
+        const reworkInput = document.getElementById('rework');
+        const acceptedInput = document.getElementById('accepted');
+        const calculateBtn = document.getElementById('calculate');
+        const resetBtn = document.getElementById('reset');
+        const errorElement = document.getElementById('error');
+        const resultElement = document.getElementById('result');
+        const resultValue = document.getElementById('result-value');
+
+        // Load sample values on page load
+        function loadSampleValues() {
+            planningInput.value = '20';
+            reviewInput.value = '30';
+            reworkInput.value = '10';
+            acceptedInput.value = '4';
+        }
+
+        // Clear error messages
+        function clearError() {
+            errorElement.textContent = '';
+        }
+
+        // Validate inputs
+        function validateInputs() {
+            clearError();
+
+            const planning = planningInput.value.trim();
+            const review = reviewInput.value.trim();
+            const rework = reworkInput.value.trim();
+            const accepted = acceptedInput.value.trim();
+
+            // Check for empty values
+            if (!planning || !review || !rework || !accepted) {
+                errorElement.textContent = 'Please fill in all fields';
+                resultElement.classList.remove('visible');
+                return false;
+            }
+
+            const planningNum = parseFloat(planning);
+            const reviewNum = parseFloat(review);
+            const reworkNum = parseFloat(rework);
+            const acceptedNum = parseFloat(accepted);
+
+            // Check for negative values
+            if (planningNum < 0 || reviewNum < 0 || reworkNum < 0) {
+                errorElement.textContent = 'Planning, Review, and Rework must be non-negative';
+                resultElement.classList.remove('visible');
+                return false;
+            }
+
+            // Check if accepted is zero
+            if (acceptedNum <= 0) {
+                errorElement.textContent = 'Items Accepted must be a positive number';
+                resultElement.classList.remove('visible');
+                return false;
+            }
+
+            // Check if accepted is not an integer
+            if (!Number.isInteger(acceptedNum)) {
+                errorElement.textContent = 'Items Accepted must be a whole number';
+                resultElement.classList.remove('visible');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Calculate and display result
+        function calculate() {
+            if (!validateInputs()) {
+                return;
+            }
+
+            const planning = parseFloat(planningInput.value);
+            const review = parseFloat(reviewInput.value);
+            const rework = parseFloat(reworkInput.value);
+            const accepted = parseFloat(acceptedInput.value);
+
+            const totalMinutes = planning + review + rework;
+            const result = totalMinutes / accepted;
+            const resultRounded = result.toFixed(1);
+
+            resultValue.textContent = resultRounded;
+            resultElement.classList.add('visible');
+        }
+
+        // Reset form
+        function resetForm() {
+            planningInput.value = '';
+            reviewInput.value = '';
+            reworkInput.value = '';
+            acceptedInput.value = '';
+            clearError();
+            resultElement.classList.remove('visible');
+            loadSampleValues();
+        }
+
+        // Event listeners
+        calculateBtn.addEventListener('click', calculate);
+        resetBtn.addEventListener('click', resetForm);
+
+        // Live validation on input changes
+        [planningInput, reviewInput, reworkInput, acceptedInput].forEach(input => {
+            input.addEventListener('input', () => {
+                // Clear error on input if previously had an error
+                if (errorElement.textContent) {
+                    validateInputs();
+                }
+            });
+        });
+
+        // Load sample values on page load
+        loadSampleValues();
+    </script>
+</body>
+</html>
